@@ -57,6 +57,10 @@ const rotaAtual = () => { const [nome, ...resto] = location.hash.replace(/^#\/?/
 function menu(){
   const r = rotaAtual().nome;
   $('#menu').innerHTML = Object.entries(TELAS).map(([k, t]) => t ? `<a href="#/${k}" class="${k === r ? 'ativo' : ''}" ${k === r ? 'aria-current="page"' : ''}>${ic(t.icone)}<span>${t.nome}</span></a>` : '<div class="sep"></div>').join('');
+  const item = (k, icone, nome) => `<a href="#/${k}" class="${k === r ? 'ativo' : ''}" ${k === r ? 'aria-current="page"' : ''}>${ic(icone)}<span>${nome}</span></a>`;
+  $('#navBaixo').innerHTML = item('dashboard', 'layout-dashboard', 'Início') + item('transacoes', 'arrow-left-right', 'Transações')
+    + `<button type="button" class="nb-novo" data-novo aria-label="Novo lançamento">${ic('plus')}</button>`
+    + item('cartoes', 'credit-card', 'Cartões') + `<button type="button" data-menu aria-label="Abrir menu completo" aria-expanded="false">${ic('menu')}<span>Menu</span></button>`;
   const nome = estado.config.nome || 'Você', foto = estado.config.foto;
   $('#perfil').innerHTML = `<span class="avatar" style="${foto ? `background-image:url(${foto})` : ''}">${foto ? '' : esc(nome[0].toUpperCase())}</span><div><b>${esc(nome)}</b><small>${nuvemAtiva() ? 'Sincronizado com o Drive' : 'Dados neste aparelho'}</small></div>`;
 }
@@ -72,7 +76,7 @@ function desenhar(){
   if(!mesma){ el.style.animation = 'none'; el.offsetHeight; el.style.animation = ''; }
   t.tela.render(el, param);
   desenharIcones();
-  if(mesma) scrollTo(0, rolagem); else { scrollTo(0, 0); rotaDesenhada = nome + '/' + param; }
+  if(mesma) scrollTo(0, rolagem); else { scrollTo(0, 0); if(rotaDesenhada) el.focus({preventScroll: true}); rotaDesenhada = nome + '/' + param; }
 }
 addEventListener('hashchange', () => { fecharMenu(); desenhar(); });
 // dados vindos do Drive: cria as repetições que faltarem (ids fixos, então não duplicam) antes de desenhar
@@ -82,6 +86,12 @@ const fecharMenu = () => { $('#lateral').classList.remove('aberta'); $('#fundoMe
 $('#abrirMenu').onclick = () => { $('#lateral').classList.add('aberta'); $('#fundoMenu').hidden = false; };
 $('#fundoMenu').onclick = fecharMenu;
 $('#btnNovo').onclick = $('#fab').onclick = acaoRapida;
+$('#navBaixo').onclick = e => {
+  if(e.target.closest('[data-novo]')) acaoRapida();
+  if(e.target.closest('[data-menu]')){ $('#lateral').classList.add('aberta'); $('#fundoMenu').hidden = false; const p = $('#menu a'); if(p) p.focus(); }
+};
+document.addEventListener('keydown', e => { if(e.key === 'Escape' && $('#lateral').classList.contains('aberta')) fecharMenu(); });
+$('#pular').onclick = e => { e.preventDefault(); $('#conteudo').focus(); };
 
 /* ================= avisos (sino) ================= */
 function sino(){

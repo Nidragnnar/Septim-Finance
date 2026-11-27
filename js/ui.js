@@ -35,7 +35,11 @@ export const pct = v => (Math.round(v * 10) / 10).toString().replace('.', ',') +
 
 /* ================= ícones (Lucide) ================= */
 export const ic = (nome, cls = '') => `<i data-lucide="${nome}" class="ic ${cls}"></i>`;
-export const desenharIcones = () => { try{ window.lucide && window.lucide.createIcons(); }catch(e){} desenharGraficos(); };
+export const desenharIcones = () => {
+  try{ window.lucide && window.lucide.createIcons(); }catch(e){}
+  $$('button[title]:not([aria-label])').forEach(b => { if(!b.textContent.trim()) b.setAttribute('aria-label', b.title); });
+  desenharGraficos();
+};
 
 /* ================= aviso com desfazer ================= */
 let timerToast;
@@ -162,6 +166,9 @@ export function desenharGraficos(){
 }
 let timerGraf; addEventListener('resize', () => { clearTimeout(timerGraf); timerGraf = setTimeout(desenharGraficos, 120); });
 
+// resumo em texto para leitores de tela: cada série com o primeiro e o último valor
+const resumoGrafico = (rotulos, series) => series.map(s => `${s.nome}: ${rotulos[0]} ${brl(s.valores[0] || 0)}, ${rotulos[rotulos.length - 1]} ${brl(s.valores[s.valores.length - 1] || 0)}`).join('; ');
+
 // barras agrupadas (ou empilhadas) por rótulo
 export function graficoBarras(args){
   const {rotulos, series, empilhar = false} = args;
@@ -185,7 +192,7 @@ function barrasSVG({rotulos, series, altura = 220, empilhar = false}, largura){
     });
     g += `<text x="${cx}" y="${H - 6}" text-anchor="middle" class="eixo">${esc(r.length > 12 && larg < 90 ? r.slice(0, 10) + '…' : r)}</text>`;
   });
-  return `<div class="graf-rolar"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" class="grafico" role="img">${g}</svg></div>${legenda(series)}`;
+  return `<div class="graf-rolar"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" class="grafico" role="img" aria-label="${esc(resumoGrafico(rotulos, series))}">${g}</svg></div>${legenda(series)}`;
 }
 
 // linhas (com área opcional) por rótulo; aceita valores negativos
@@ -209,7 +216,7 @@ function linhaSVG({rotulos, series, altura = 220}, largura){
   });
   const passo = Math.ceil(rotulos.length / Math.max(2, Math.floor((W - esq) / 46)));
   rotulos.forEach((r, i) => { if(i % passo === 0) g += `<text x="${x(i)}" y="${H - 6}" text-anchor="middle" class="eixo">${esc(r)}</text>`; });
-  return `<div class="graf-rolar"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" class="grafico" role="img">${g}</svg></div>${series.length > 1 ? legenda(series) : ''}`;
+  return `<div class="graf-rolar"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" class="grafico" role="img" aria-label="${esc(resumoGrafico(rotulos, series))}">${g}</svg></div>${series.length > 1 ? legenda(series) : ''}`;
 }
 
 // rosca com lista ao lado
@@ -221,7 +228,7 @@ export function graficoRosca({itens, centro = '', sub = '', max = 7}){
   let ja = 0;
   const fatias = itens.map(i => { const t = i.valor / total * volta; const s = `<circle cx="70" cy="70" r="${R}" fill="none" stroke="${i.cor}" stroke-width="20" stroke-dasharray="${Math.max(0, t - 1.5).toFixed(2)} ${volta.toFixed(2)}" stroke-dashoffset="${(-ja).toFixed(2)}" class="fatia" data-tip="<b>${esc(i.nome)}</b><br>${brl(i.valor)} · ${pct(i.valor / total * 100)}"/>`; ja += t; return s; }).join('');
   return `<div class="rosca-wrap">
-    <svg viewBox="0 0 140 140" class="rosca" role="img"><g transform="rotate(-90 70 70)"><circle cx="70" cy="70" r="${R}" fill="none" class="rosca-trilho" stroke-width="20"/>${fatias}</g>
+    <svg viewBox="0 0 140 140" class="rosca" role="img" aria-label="${esc(itens.map(i => i.nome + ' ' + brl(i.valor)).join(', '))}"><g transform="rotate(-90 70 70)"><circle cx="70" cy="70" r="${R}" fill="none" class="rosca-trilho" stroke-width="20"/>${fatias}</g>
       <text x="70" y="66" text-anchor="middle" class="rosca-sub">${esc(sub)}</text><text x="70" y="84" text-anchor="middle" class="rosca-centro">${esc(centro || brlCurto(total))}</text></svg>
     <ul class="rosca-lista">${itens.map(i => `<li><i style="background:${i.cor}"></i><span>${esc(i.nome)}</span><b>${brl(i.valor)}</b><small>${pct(i.valor / total * 100)}</small></li>`).join('')}</ul>
   </div>`;

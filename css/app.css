@@ -415,3 +415,59 @@ body{background:radial-gradient(1100px 620px at 88% -12%, var(--brilho-roxo), tr
 main{max-width:1680px; margin-inline:auto}
 .topo > *{min-width:0}
 @media (min-width:901px){ .topo{padding-inline:max(28px, calc((100% - 1680px) / 2 + 28px))} }
+
+/* ================= revisão UI/UX Pro Max: acessibilidade, toque e navegação ================= */
+/* contraste do texto fraco e das cores de estado no tema claro (mínimo 4,5:1) */
+:root{--ink-3:#6B6282; --pos:#1F7A4F; --warn:#94600E; --neg:#B0392F}
+:root[data-tema="escuro"]{--ink-3:#9D93B5}
+/* títulos curtos quebram de forma equilibrada; números com largura fixa */
+h1,h2,h3{text-wrap:balance}
+.app{min-height:100dvh}
+button,a,.cc,.cal-dia{touch-action:manipulation}
+/* atalho "pular para o conteúdo": aparece só no foco do teclado */
+.pular{position:fixed; left:12px; top:-60px; z-index:200; padding:10px 14px; border-radius:10px; background:var(--roxo-2); color:#fff; font-weight:600; text-decoration:none; transition:top .15s}
+.pular:focus{top:12px}
+main:focus{outline:none}
+/* toque: alvos de pelo menos 44 px e campos com 16 px (o iPhone não dá zoom ao tocar) */
+@media (pointer:coarse){
+  .icone-btn{min-width:44px; min-height:44px}
+  .icone-btn.mini{width:40px; height:40px}
+  .linha .acoes{gap:6px}
+  .btn{min-height:44px} .btn.pequeno{min-height:38px}
+  .pilulas button{min-height:40px}
+  .abas button{min-height:44px}
+}
+@media (max-width:900px){
+  .campo input,.campo select,.campo textarea,.filtros select,.filtros input,.cfg-linha select,.cfg-linha input[type=text],li.ex select{font-size:16px}
+}
+/* barra inferior no celular: 4 atalhos + Novo no meio (até 5 itens, com texto) */
+.nav-baixo{display:none}
+@media (max-width:900px){
+  .nav-baixo{position:fixed; left:0; right:0; bottom:0; z-index:22; display:grid; grid-template-columns:repeat(5, 1fr); align-items:end; padding:6px 6px calc(6px + env(safe-area-inset-bottom));
+    background:color-mix(in srgb, var(--surface) 90%, transparent); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); border-top:1px solid var(--line)}
+  .nav-baixo a,.nav-baixo button{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; min-height:52px; border:0; background:transparent; color:var(--ink-2); font-size:11.5px; font-weight:600; text-decoration:none; border-radius:12px}
+  .nav-baixo .ic{width:22px; height:22px}
+  .nav-baixo a.ativo{color:var(--roxo-link)} .nav-baixo a.ativo .ic{color:var(--ouro-txt)}
+  .nav-baixo .nb-novo{width:56px; height:56px; min-height:0; margin:-22px auto 0; border-radius:18px; color:#fff; background:linear-gradient(135deg, var(--roxo-3), var(--roxo-2) 55%, color-mix(in srgb, var(--roxo-2) 70%, #2A1060)); box-shadow:0 10px 24px -8px var(--roxo-2), 0 0 0 2px color-mix(in srgb, var(--ouro) 55%, transparent)}
+  .nav-baixo .nb-novo .ic{width:26px; height:26px}
+  .fab{display:none !important}
+  main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+  .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+}
+/* quem pede menos movimento no sistema: sem animações nem transições longas */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; scroll-behavior:auto !important}
+  .linha-anim{stroke-dashoffset:0 !important}
+}
+@media (max-width:900px){ #abrirMenu{display:none !important} .topo{padding-left:16px} }
+@media (pointer:coarse){ #menu a{min-height:44px} .perfil{min-height:52px} }
+@media (pointer:coarse){ .filtros select,.filtros input,.campo input,.campo select{min-height:44px} }
+@media (pointer:coarse){
+  .btn.pequeno{min-height:40px}
+  .interruptor{width:52px; height:32px; padding:6px 0; box-sizing:content-box; margin:-6px 0}
+  .interruptor span{top:6px; bottom:6px}
+  .interruptor span::after{width:26px; height:26px}
+  .interruptor input:checked + span::after{transform:translateX(20px)}
+  .cfg-linha select,.cfg-linha input[type=text]{min-height:44px}
+}
+@media (max-width:520px){ .titulo-pagina h1{font-size:19px; letter-spacing:.02em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap} .titulo-pagina p{white-space:nowrap; overflow:hidden; text-overflow:ellipsis} .topo{gap:8px} .topo-acoes{gap:2px} }
